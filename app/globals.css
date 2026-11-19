@@ -1,0 +1,423 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+:root {
+  --radius: 1rem;
+  --background: #edf3f8;
+  --foreground: #18354a;
+  --card: #ffffff;
+  --card-foreground: #18354a;
+  --popover: #ffffff;
+  --popover-foreground: #18354a;
+  --primary: #086c7a;
+  --primary-deep: #155b80;
+  --primary-foreground: #ffffff;
+  --secondary: #dcecf4;
+  --secondary-foreground: #1b4d68;
+  --muted: #e5edf3;
+  --muted-foreground: #526b7c;
+  --accent: #d5f1e9;
+  --accent-foreground: #14584f;
+  --destructive: #bc3a46;
+  --destructive-foreground: #ffffff;
+  --border: #c9dae5;
+  --input: #7894a8;
+  --ring: #087b95;
+  --info: #256fa5;
+  --positive: #147360;
+  --warning: #996511;
+  --warm-accent: #c99a48;
+  --chart-1: #167f99;
+  --chart-2: #23826a;
+  --chart-3: #bf852b;
+  --chart-4: #416fb3;
+  --chart-5: #9a5a63;
+  --sidebar: #163e5a;
+  --sidebar-foreground: #edf8f8;
+  --sidebar-primary: #79e1d2;
+  --sidebar-primary-foreground: #163e5a;
+  --sidebar-accent: #1c5862;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #30616b;
+  --sidebar-ring: #79e1d2;
+}
+
+.dark {
+  --background: #102234;
+  --foreground: #e9f2fa;
+  --card: #1b3449;
+  --card-foreground: #e9f2fa;
+  --popover: #203c52;
+  --popover-foreground: #e9f2fa;
+  --primary: #71dccd;
+  --primary-deep: #69c4dc;
+  --primary-foreground: #102e3b;
+  --secondary: #28495f;
+  --secondary-foreground: #e9f2fa;
+  --muted: #243e52;
+  --muted-foreground: #b1c3d1;
+  --accent: #254d50;
+  --accent-foreground: #c0f5e7;
+  --destructive: #fb818b;
+  --destructive-foreground: #43141c;
+  --border: #3d596d;
+  --input: #69889e;
+  --ring: #85dcf0;
+  --info: #99c4f0;
+  --positive: #87d6b7;
+  --warning: #edc27c;
+  --warm-accent: #dcb36c;
+  --chart-1: #72d4df;
+  --chart-2: #75d0ab;
+  --chart-3: #e4b86b;
+  --chart-4: #a5bcf0;
+  --chart-5: #d89daa;
+  --sidebar: #163e5a;
+  --sidebar-foreground: #e9f2fa;
+  --sidebar-primary: #71dccd;
+  --sidebar-primary-foreground: #102234;
+  --sidebar-accent: #254b4d;
+  --sidebar-accent-foreground: #e9f2fa;
+  --sidebar-border: #3d596d;
+  --sidebar-ring: #85dcf0;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground overflow-x-clip;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 25%, var(--card));
+    color: var(--foreground);
+  }
+}
+
+.brand-mark {
+  color: #fff;
+  background: linear-gradient(140deg, #214e76, #147a75);
+  box-shadow: 0 4px 12px rgb(20 90 102 / 12%);
+}
+.sidebar-brand {
+  position: relative;
+  background: linear-gradient(125deg, #183d5c 5%, #126d78 100%);
+}
+.sidebar-brand::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--warm-accent),
+    color-mix(in srgb, var(--warm-accent) 25%, transparent),
+    transparent 80%
+  );
+}
+.app-surface {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--info) 11%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--warm-accent) 5%, transparent),
+      transparent 60%
+    ),
+    var(--background);
+}
+.app-sidebar {
+  box-shadow: 8px 0 28px rgb(20 72 88 / 4%);
+}
+.sidebar-link[aria-current="page"] {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--primary) 18%, var(--card)),
+    color-mix(in srgb, var(--primary) 8%, var(--card))
+  );
+  box-shadow:
+    inset 4px 0 0 var(--primary),
+    0 2px 5px rgb(20 72 88 / 4%);
+}
+.app-sidebar nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.dashboard-header {
+  display: flex;
+  box-shadow: 0 3px 16px rgb(14 47 70 / 9%);
+}
+.dashboard-sidebar {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .dashboard-header {
+    display: none;
+  }
+  .dashboard-sidebar {
+    display: block;
+  }
+}
+:where(
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="select"],
+  [data-slot="textarea"],
+  [data-slot="checkbox"],
+  [data-slot="tabs-trigger"],
+  [data-slot="dialog-close"]
+):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+[data-slot="table-header"] {
+  background: color-mix(in srgb, var(--secondary) 85%, var(--card));
+}
+[data-slot="table-head"] {
+  color: var(--foreground);
+  font-weight: 600;
+  padding: 0.8rem 0.75rem;
+}
+[data-slot="table-cell"] {
+  padding: 0.8rem 0.75rem;
+}
+[data-slot="table-body"] > [data-slot="table-row"]:nth-child(even) {
+  background: color-mix(in srgb, var(--muted) 45%, var(--card));
+}
+[data-slot="table-body"] > [data-slot="table-row"]:hover {
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+[data-slot="card"] {
+  box-shadow:
+    0 2px 5px rgb(20 72 88 / 3%),
+    0 12px 24px rgb(20 72 88 / 4%);
+}
+.metric-card {
+  --metric-color: var(--primary);
+  border-top: 3px solid var(--metric-color);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--metric-color) 7%, var(--card)),
+    var(--card) 55%
+  );
+  box-shadow: 0 3px 12px rgb(20 72 88 / 5%);
+}
+.metric-card[data-tone="info"] {
+  --metric-color: var(--info);
+}
+.metric-card[data-tone="positive"] {
+  --metric-color: var(--positive);
+}
+.metric-card[data-tone="warning"] {
+  --metric-color: var(--warning);
+}
+.metric-card > div:first-child > svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  padding: 0.55rem;
+  color: var(--metric-color);
+  background: color-mix(in srgb, var(--metric-color) 14%, var(--card));
+}
+.metric-card .text-2xl {
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* FullCalendar — shared overrides */
+.fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-neutral-text-color: var(--foreground);
+  --fc-today-bg-color: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.fc .fc-toolbar-title {
+  color: var(--foreground) !important;
+  font-weight: 600;
+}
+.fc .fc-button {
+  background-color: var(--secondary) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.fc .fc-button:hover {
+  background-color: var(--accent) !important;
+}
+.fc .fc-button-active,
+.fc .fc-button:active {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.fc .fc-view-harness {
+  background-color: var(--card);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.fc-theme-standard td,
+.fc-theme-standard th,
+.fc-theme-standard .fc-scrollgrid {
+  border-color: var(--border) !important;
+}
+.fc-col-header-cell-cushion,
+.fc-daygrid-day-number {
+  color: var(--foreground) !important;
+}
+.fc-list-day-cushion {
+  background-color: var(--secondary) !important;
+}
+/* Dark-mode specific tweaks */
+.dark .fc {
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.dark .fc .fc-daygrid-day.fc-day-today {
+  background-color: color-mix(
+    in srgb,
+    var(--primary) 12%,
+    transparent
+  ) !important;
+}
+.dark .fc .fc-view-harness {
+  background-color: var(--card);
+}
+.dark .fc .fc-daygrid-day-frame {
+  color: var(--foreground);
+}
+
+@media print {
+  .dashboard-header,
+  .dashboard-sidebar {
+    display: none !important;
+  }
+  :root,
+  .dark {
+    --foreground: #000000;
+    --muted-foreground: #444444;
+    --primary: #0d4a50;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --secondary: #f3f3f3;
+    --border: #cccccc;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  html,
+  body,
+  .app-surface {
+    background: white !important;
+    color: black !important;
+  }
+  #contenido-principal {
+    padding: 0 !important;
+  }
+  #contenido-principal .overflow-x-auto {
+    overflow: visible !important;
+  }
+  #contenido-principal table {
+    width: 100%;
+    font-size: 9pt;
+  }
+  #contenido-principal thead {
+    display: table-header-group;
+  }
+  #contenido-principal tr {
+    break-inside: avoid;
+  }
+  #contenido-principal [data-slot="card"] {
+    box-shadow: none;
+  }
+  #contenido-principal [data-slot="card-header"] {
+    break-after: avoid;
+  }
+  #contenido-principal .metric-card {
+    background: white;
+    box-shadow: none;
+    border-color: #ccc;
+  }
+  #contenido-principal [data-slot="table-body"] > [data-slot="table-row"] {
+    background: white;
+  }
+  #contenido-principal [data-slot="table-head"],
+  #contenido-principal [data-slot="table-cell"] {
+    padding: 4pt;
+    color: black;
+  }
+}

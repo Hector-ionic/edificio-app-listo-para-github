@@ -1,0 +1,708 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Bloque {
+  BLOQUE_A
+  BLOQUE_B
+}
+
+enum Piso {
+  SOTANO
+  PLANTA_BAJA
+  PISO_1
+  PISO_2
+  PISO_3
+  PISO_4
+  PISO_5
+  PISO_6
+  TERRAZA
+}
+
+enum TipoUnidad {
+  DEPARTAMENTO
+  DUPLEX
+  ESTUDIO
+  AREA_COMUN
+}
+
+enum EstadoUnidad {
+  HABITADO_PROPIETARIO
+  ALQUILADO
+  DESOCUPADO
+}
+
+enum Genero {
+  MASCULINO
+  FEMENINO
+  OTRO
+}
+
+enum PrioridadComunicado {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  CANCELADA
+}
+
+enum EstadoVisita {
+  PROGRAMADA
+  EN_CURSO
+  FINALIZADA
+  CANCELADA
+}
+
+model Unidad {
+  id                  String       @id @default(cuid())
+  numeroNombre        String       @unique
+  bloque              Bloque
+  piso                Piso
+  tipoUnidad          TipoUnidad
+  superficie          Float
+  dormitorios         Int
+  banos               Int
+  tieneBalcon         Boolean      @default(false)
+  tieneTerraza        Boolean      @default(false)
+  tieneParqueo        Boolean      @default(false)
+  numeroParqueo       String?
+  tieneBaulera        Boolean      @default(false)
+  numeroBaulera       String?
+  estado              EstadoUnidad
+  coeficienteExpensas Float        @default(1)
+  medidorAgua         String?
+  medidorLuz          String?
+  gasDomiciliario     Boolean      @default(false)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  borradores   BorradorExpensa[]
+  propietarios PropietarioUnidad[]
+  historialPropiedad HistorialPropiedad[]
+  reservas     Reserva[]
+  visitantes   Visitante[]
+  lecturasAgua LecturaAgua[]
+  expensas     Expensa[]
+  alquileres   Alquiler[]
+
+  @@index([bloque, piso])
+  @@index([tipoUnidad])
+  @@index([estado])
+  @@map("unidades")
+}
+
+model Propietario {
+  id                 String   @id @default(cuid())
+  nombres            String
+  apellidos          String
+  documentoIdentidad String   @unique
+  genero             Genero
+  telefono           String
+  tieneWhatsapp      Boolean  @default(false)
+  email              String?  @unique
+  activo             Boolean  @default(true)
+  fechaBaja          DateTime?
+  motivoBaja         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  unidades PropietarioUnidad[]
+  historialPropiedad HistorialPropiedad[]
+  usuario  Usuario?
+
+  @@index([apellidos])
+  @@index([documentoIdentidad])
+  @@map("propietarios")
+}
+
+model PropietarioUnidad {
+  id                 String   @id @default(cuid())
+  propietarioId      String
+  unidadId           String
+  cantidadHabitantes Int      @default(1)
+  fechaAdquisicion   DateTime
+  vigente            Boolean  @default(true)
+  fechaBaja          DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  propietario Propietario @relation(fields: [propietarioId], references: [id], onDelete: Cascade)
+  unidad      Unidad      @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+
+  @@unique([propietarioId, unidadId])
+  @@index([propietarioId])
+  @@index([unidadId])
+  @@map("propietarios_unidades")
+}
+
+model HistorialPropiedad {
+  id            String   @id @default(cuid())
+  propietarioId String
+  unidadId      String
+  fechaDesde    DateTime
+  fechaHasta    DateTime?
+  motivo        String?
+  registradoEn  DateTime @default(now())
+  propietario   Propietario @relation(fields: [propietarioId], references: [id], onDelete: Restrict)
+  unidad        Unidad @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+  @@unique([propietarioId, unidadId, fechaDesde])
+  @@index([unidadId, fechaDesde])
+  @@index([propietarioId])
+  @@map("historial_propiedad")
+}
+
+model Comunicado {
+  id              String              @id @default(cuid())
+  titulo          String
+  contenido       String              @db.Text
+  prioridad       PrioridadComunicado @default(MEDIA)
+  fechaExpiracion DateTime?
+  activo          Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@map("comunicados")
+}
+
+model AreaComun {
+  id           String   @id @default(cuid())
+  nombre       String
+  descripcion  String?
+  capacidadMax Int
+  horaInicio   String
+  horaFin      String
+  activa       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reservas Reserva[]
+
+  @@map("areas_comunes")
+}
+
+model Reserva {
+  id          String        @id @default(cuid())
+  areaComunId String
+  unidadId    String
+  fecha       DateTime
+  horaInicio  String
+  horaFin     String
+  motivo      String?
+  estado      EstadoReserva @default(PENDIENTE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  areaComun  AreaComun @relation(fields: [areaComunId], references: [id])
+  unidad     Unidad    @relation(fields: [unidadId], references: [id])
+  usuarioId  String?
+  alquilerId String?
+  alquiler   Alquiler? @relation(fields: [alquilerId], references: [id])
+
+  @@index([areaComunId])
+  @@index([areaComunId, fecha, estado])
+  @@index([unidadId])
+  @@index([alquilerId])
+  @@map("reservas_areas_comunes")
+}
+
+model Visitante {
+  id                 String       @id @default(cuid())
+  unidadId           String
+  nombres            String
+  apellidos          String
+  documentoIdentidad String?
+  fechaVisita        DateTime
+  estado             EstadoVisita @default(PROGRAMADA)
+  horaDesde          String       @default("00:00")
+  horaHasta          String       @default("23:59")
+  horaEntrada        DateTime?
+  horaSalida         DateTime?
+  notas              String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  unidad     Unidad    @relation(fields: [unidadId], references: [id])
+  usuarioId  String?
+  alquilerId String?
+  alquiler   Alquiler? @relation(fields: [alquilerId], references: [id])
+
+  @@index([unidadId])
+  @@index([estado])
+  @@index([alquilerId])
+  @@map("visitas")
+}
+
+model Rol {
+  id          String    @id @default(cuid())
+  nombre      String    @unique
+  descripcion String?
+  usuarios    Usuario[]
+
+  @@map("roles")
+}
+
+model Usuario {
+  id             String               @id @default(cuid())
+  nombres        String
+  apellidos      String
+  email          String               @unique
+  password       String
+  rolId          String
+  propietarioId  String?              @unique
+  inquilinoId    String?              @unique
+  activo         Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  rol            Rol                  @relation(fields: [rolId], references: [id])
+  propietario    Propietario?         @relation(fields: [propietarioId], references: [id])
+  notificaciones Notificacion[]
+  inquilino      Inquilino?           @relation(fields: [inquilinoId], references: [id])
+  comprobantes   ComprobanteExpensa[]
+
+  @@map("usuarios")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@map("tokens_recuperacion")
+}
+
+enum EstadoExpensa {
+  PENDIENTE
+  PAGADA
+  VENCIDA
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TRANSFERENCIA
+  QR
+}
+
+model LecturaAgua {
+  id              String   @id @default(cuid())
+  unidadId        String
+  mes             Int
+  anio            Int
+  lecturaAnterior Float
+  lecturaActual   Float
+  consumoM3       Float
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  unidad   Unidad    @relation(fields: [unidadId], references: [id])
+  expensas Expensa[]
+
+  @@unique([unidadId, mes, anio])
+  @@map("lecturas_medidores_agua")
+}
+
+model Expensa {
+  id                 String        @id @default(cuid())
+  unidadId           String
+  lecturaAguaId      String?
+  mes                Int
+  anio               Int
+  cargoFijoAgua      Float         @default(0)
+  tarifaAguaM3       Float?
+  desglose           Json?
+  montoAgua          Float
+  montoMantenimiento Float
+  montoTotal         Float
+  estado             EstadoExpensa @default(PENDIENTE)
+  fechaEmision       DateTime      @default(now())
+  fechaVencimiento   DateTime
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  unidad       Unidad               @relation(fields: [unidadId], references: [id])
+  lecturaAgua  LecturaAgua?         @relation(fields: [lecturaAguaId], references: [id])
+  pagos        Pago[]
+  comprobantes ComprobanteExpensa[]
+    registrosPagoExterno RegistroPagoExterno[]
+
+  @@unique([unidadId, mes, anio])
+  @@map("calculos_expensas")
+}
+
+model RegistroPagoExterno {
+  id                String   @id @default(cuid())
+  expensaId         String
+  montoCentavos     Int
+  fechaPago         DateTime @db.Date
+  pagador           String
+  referencia        String
+  registradoPor     String
+  claveOperacion    String   @unique
+  createdAt         DateTime @default(now())
+  anuladoEn         DateTime?
+  anuladoPor        String?
+  motivoAnulacion   String?
+  expensa           Expensa @relation(fields: [expensaId], references: [id], onDelete: Restrict)
+
+  @@index([expensaId, fechaPago])
+  @@map("registro_pagos_externos")
+}
+
+model Pago {
+  id             String     @id @default(cuid())
+  expensaId      String
+  monto          Float
+  fechaPago      DateTime   @default(now())
+  metodoPago     MetodoPago
+  comprobanteRef String?
+  validado       Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  expensa Expensa @relation(fields: [expensaId], references: [id])
+
+  @@index([expensaId])
+  @@map("pagos_historicos_anteriores")
+}
+
+model ConfiguracionFinanciera {
+  id               String    @id @default(cuid())
+  tarifaAguaM3     Float     @default(0)
+  montoExpensaBase Float     @default(0)
+  updatedAt        DateTime  @updatedAt
+  cargoFijoAgua    Float     @default(0)
+  tarifaConfirmada Boolean   @default(false)
+  fuenteTarifa     String?
+  fechaAprobacion  DateTime?
+
+  @@map("configuracion_expensas")
+}
+
+model ConfiguracionAutomatizacion {
+  id                      String    @id @default("global")
+  activa                  Boolean   @default(true)
+  expensasAutomaticas     Boolean   @default(true)
+  diaEmision              Int       @default(1)
+  diasVencimiento         Int       @default(10)
+  recordatoriosLecturas   Boolean   @default(true)
+  recordatoriosPagos      Boolean   @default(true)
+  diasAvisoVencimiento    Int       @default(3)
+  diasEntreRecordatorios  Int       @default(7)
+  reservasAutomaticas     Boolean   @default(true)
+  duracionReservaMaxHoras Int       @default(4)
+  avisosReservas          Boolean   @default(true)
+  avisosVisitas           Boolean   @default(true)
+  mantenimientoAutomatico Boolean   @default(true)
+  informesAutomaticos     Boolean   @default(true)
+  respaldosAutomaticos    Boolean   @default(true)
+  correoAutomatico        Boolean   @default(false)
+  umbralConsumoPorcentaje Int       @default(50)
+  updatedAt               DateTime  @updatedAt
+  ultimoLatido            DateTime?
+
+  @@map("configuracion_automatizaciones")
+}
+
+model TareaAutomatica {
+  id          String    @id @default(cuid())
+  clave       String    @unique
+  tipo        String
+  datos       Json
+  estado      String    @default("PENDIENTE")
+  intentos    Int       @default(0)
+  ejecutarEn  DateTime  @default(now())
+  leaseToken  String?
+  leaseHasta  DateTime?
+  ultimoError String?
+  resultado   Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  terminadaEn DateTime?
+
+  @@index([estado, ejecutarEn])
+  @@map("tareas_automaticas")
+}
+
+model Notificacion {
+  id              String    @id @default(cuid())
+  clave           String    @unique
+  usuarioId       String
+  tipo            String
+  titulo          String
+  contenido       String
+  enlace          String?
+  leidaEn         DateTime?
+  correoEnviadoEn DateTime?
+  createdAt       DateTime  @default(now())
+  usuario         Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, createdAt])
+  @@map("notificaciones")
+}
+
+model BorradorExpensa {
+  id         String   @id @default(cuid())
+  unidadId   String
+  mes        Int
+  anio       Int
+  montoAgua  Float?
+  montoBase  Float
+  montoTotal Float?
+  estado     String   @default("FALTA_LECTURA")
+  updatedAt  DateTime @updatedAt
+  unidad     Unidad   @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+
+  @@unique([unidadId, mes, anio])
+  @@map("borradores_expensas")
+}
+
+model PlanMantenimiento {
+  id             String               @id @default(cuid())
+  equipo         String
+  descripcion    String
+  frecuenciaDias Int
+  proximaFecha   DateTime
+  responsableId  String?
+  activo         Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  tareas         TareaMantenimiento[]
+
+  @@map("planes_mantenimiento")
+}
+
+model TareaMantenimiento {
+  id              String            @id @default(cuid())
+  planId          String
+  fechaProgramada DateTime
+  estado          String            @default("PENDIENTE")
+  notas           String?
+  completadaEn    DateTime?
+  completadaPor   String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  plan            PlanMantenimiento @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@unique([planId, fechaProgramada])
+  @@map("tareas_mantenimiento")
+}
+
+model Incidencia {
+  id            String                @id @default(cuid())
+  titulo        String
+  descripcion   String
+  categoria     String
+  prioridad     String                @default("MEDIA")
+  estado        String                @default("ABIERTA")
+  usuarioId     String
+  responsableId String?
+  foto          String?               @db.Text
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  historial     HistorialIncidencia[]
+
+  @@index([usuarioId, estado])
+  @@index([responsableId, estado])
+  @@map("incidencias")
+}
+
+model HistorialIncidencia {
+  id           String     @id @default(cuid())
+  incidenciaId String
+  usuarioId    String
+  estado       String
+  comentario   String
+  createdAt    DateTime   @default(now())
+  incidencia   Incidencia @relation(fields: [incidenciaId], references: [id], onDelete: Cascade)
+
+  @@map("historial_incidencias")
+}
+
+model MovimientoBancario {
+  id         String   @id @default(cuid())
+  origen     String
+  externoId  String
+  referencia String
+  monto      Float
+  fecha      DateTime
+  moneda     String   @default("BOB")
+  estado     String   @default("PENDIENTE")
+  pagoId     String?  @unique
+  detalle    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([origen, externoId])
+  @@index([estado, referencia])
+  @@map("movimientos_bancarios_historicos")
+}
+
+model InformeMensual {
+  id        String   @id @default(cuid())
+  mes       Int
+  anio      Int
+  datos     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([mes, anio])
+  @@map("reportes_mensuales")
+}
+
+model Respaldo {
+  id         String   @id @default(cuid())
+  clave      String   @unique
+  archivo    String
+  sha256     String
+  bytes      Int
+  tablas     Int
+  verificado Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@map("respaldos")
+}
+
+model LecturaPropuesta {
+  id             String   @id @default(cuid())
+  unidadId       String
+  mes            Int
+  anio           Int
+  lectura        Float
+  confianza      Float
+  texto          String
+  foto           String   @db.Text
+  estado         String   @default("PENDIENTE")
+  motivoRevision String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([unidadId, mes, anio])
+  @@map("lecturas_propuestas")
+}
+
+model EventoAuditoria {
+  id        String   @id @default(cuid())
+  actorId   String?
+  accion    String
+  entidadId String?
+  detalle   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("auditoria_eventos")
+}
+
+enum EnumResponsableExpensas {
+  PROPIETARIO
+  INQUILINO
+  COMPARTIDO
+}
+
+enum EnumCategoriaGastoComun {
+  ENERGIA_COMUN
+  ALUMBRADO_PUBLICO
+  ASCENSOR
+  LIMPIEZA
+  SEGURIDAD
+  MANTENIMIENTO
+  AGUA_COMUN
+  OTROS
+}
+
+model Inquilino {
+  id                 String     @id @default(cuid())
+  nombres            String
+  apellidos          String
+  documentoIdentidad String     @unique
+  telefono           String
+  email              String?    @unique
+  activo             Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  usuario            Usuario?
+  alquileres         Alquiler[]
+
+  @@index([apellidos])
+  @@map("inquilinos")
+}
+
+model Alquiler {
+  id                  String                  @id @default(cuid())
+  unidadId            String
+  inquilinoId         String
+  fechaInicio         DateTime
+  fechaFin            DateTime?
+  cantidadHabitantes  Int                     @default(1)
+  responsableExpensas EnumResponsableExpensas
+  acuerdoExpensas     String?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  unidad              Unidad                  @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+  inquilino           Inquilino               @relation(fields: [inquilinoId], references: [id], onDelete: Restrict)
+  reservas            Reserva[]
+  visitantes          Visitante[]
+
+  @@index([unidadId, fechaInicio, fechaFin])
+  @@index([inquilinoId, fechaInicio, fechaFin])
+  @@map("alquileres")
+}
+
+model ComprobanteExpensa {
+  id            String    @id @default(cuid())
+  expensaId     String
+  usuarioId     String
+  archivoNombre String
+  archivoTipo   String
+  archivoDatos  String    @db.Text
+  archivoSha256 String
+  referencia    String?
+  observacion   String?
+  estado        String    @default("PENDIENTE_REVISION")
+  notaRevision  String?
+  revisadoPor   String?
+  revisadoEn    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  expensa       Expensa   @relation(fields: [expensaId], references: [id], onDelete: Restrict)
+  usuario       Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@unique([expensaId, archivoSha256])
+  @@index([expensaId, createdAt])
+  @@index([usuarioId, createdAt])
+  @@index([estado])
+  @@map("comprobantes_expensas")
+}
+
+model GastoComun {
+  id          String                  @id @default(cuid())
+  mes         Int
+  anio        Int
+  categoria   EnumCategoriaGastoComun
+  descripcion String
+  monto       Float
+  fecha       DateTime
+  referencia  String?
+  aprobado    Boolean                 @default(false)
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([mes, anio, aprobado])
+  @@map("gastos_comunes")
+}

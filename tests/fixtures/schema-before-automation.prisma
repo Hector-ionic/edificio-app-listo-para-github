@@ -1,0 +1,310 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Bloque {
+  BLOQUE_A
+  BLOQUE_B
+}
+
+enum Piso {
+  SOTANO
+  PLANTA_BAJA
+  PISO_1
+  PISO_2
+  PISO_3
+  PISO_4
+  PISO_5
+  PISO_6
+  TERRAZA
+}
+
+enum TipoUnidad {
+  DEPARTAMENTO
+  DUPLEX
+  ESTUDIO
+  AREA_COMUN
+}
+
+enum EstadoUnidad {
+  HABITADO_PROPIETARIO
+  ALQUILADO
+  DESOCUPADO
+}
+
+enum Genero {
+  MASCULINO
+  FEMENINO
+  OTRO
+}
+
+enum PrioridadComunicado {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  CANCELADA
+}
+
+enum EstadoVisita {
+  PROGRAMADA
+  EN_CURSO
+  FINALIZADA
+  CANCELADA
+}
+
+model Unidad {
+  id              String              @id @default(cuid())
+  numeroNombre    String              @unique
+  bloque          Bloque
+  piso            Piso
+  tipoUnidad      TipoUnidad
+  superficie      Float
+  dormitorios     Int
+  banos           Int
+  tieneBalcon     Boolean             @default(false)
+  tieneTerraza    Boolean             @default(false)
+  tieneParqueo    Boolean             @default(false)
+  numeroParqueo   String?
+  tieneBaulera    Boolean             @default(false)
+  numeroBaulera   String?
+  estado          EstadoUnidad
+  medidorAgua     String?
+  medidorLuz      String?
+  gasDomiciliario Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  propietarios    PropietarioUnidad[]
+  reservas        Reserva[]
+  visitantes      Visitante[]
+  lecturasAgua    LecturaAgua[]
+  expensas        Expensa[]
+
+  @@index([bloque, piso])
+  @@index([tipoUnidad])
+  @@index([estado])
+}
+
+model Propietario {
+  id                 String              @id @default(cuid())
+  nombres            String
+  apellidos          String
+  documentoIdentidad String              @unique
+  genero             Genero
+  telefono           String
+  tieneWhatsapp      Boolean             @default(false)
+  email              String?             @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  unidades           PropietarioUnidad[]
+  usuario            Usuario?
+
+  @@index([apellidos])
+  @@index([documentoIdentidad])
+}
+
+model PropietarioUnidad {
+  id                 String      @id @default(cuid())
+  propietarioId      String
+  unidadId           String
+  cantidadHabitantes Int         @default(1)
+  fechaAdquisicion   DateTime
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  propietario        Propietario @relation(fields: [propietarioId], references: [id], onDelete: Cascade)
+  unidad             Unidad      @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+
+  @@unique([propietarioId, unidadId])
+  @@index([propietarioId])
+  @@index([unidadId])
+}
+
+model Comunicado {
+  id              String              @id @default(cuid())
+  titulo          String
+  contenido       String              @db.Text
+  prioridad       PrioridadComunicado @default(MEDIA)
+  fechaExpiracion DateTime?
+  activo          Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+}
+
+model AreaComun {
+  id              String      @id @default(cuid())
+  nombre          String
+  descripcion     String?
+  capacidadMax    Int
+  horaInicio      String
+  horaFin         String
+  activa          Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  reservas        Reserva[]
+}
+
+model Reserva {
+  id              String        @id @default(cuid())
+  areaComunId     String
+  unidadId        String
+  fecha           DateTime
+  horaInicio      String
+  horaFin         String
+  motivo          String?
+  estado          EstadoReserva @default(PENDIENTE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  areaComun       AreaComun     @relation(fields: [areaComunId], references: [id])
+  unidad          Unidad        @relation(fields: [unidadId], references: [id])
+
+  @@index([areaComunId])
+  @@index([areaComunId, fecha, estado])
+  @@index([unidadId])
+}
+
+model Visitante {
+  id                 String       @id @default(cuid())
+  unidadId           String
+  nombres            String
+  apellidos          String
+  documentoIdentidad String?
+  fechaVisita        DateTime
+  estado             EstadoVisita @default(PROGRAMADA)
+  horaEntrada        DateTime?
+  horaSalida         DateTime?
+  notas              String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  unidad             Unidad       @relation(fields: [unidadId], references: [id])
+
+  @@index([unidadId])
+  @@index([estado])
+}
+
+model Rol {
+  id          String    @id @default(cuid())
+  nombre      String    @unique
+  descripcion String?
+  usuarios    Usuario[]
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  nombres   String
+  apellidos String
+  email     String   @unique
+  password  String
+  rolId         String
+  propietarioId String?  @unique
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  rol           Rol      @relation(fields: [rolId], references: [id])
+  propietario   Propietario? @relation(fields: [propietarioId], references: [id])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+
+enum EstadoExpensa {
+  PENDIENTE
+  PAGADA
+  VENCIDA
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TRANSFERENCIA
+  QR
+}
+
+model LecturaAgua {
+  id              String   @id @default(cuid())
+  unidadId        String
+  mes             Int
+  anio            Int
+  lecturaAnterior Float
+  lecturaActual   Float
+  consumoM3       Float
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  unidad          Unidad   @relation(fields: [unidadId], references: [id])
+  expensas        Expensa[]
+
+  @@unique([unidadId, mes, anio])
+}
+
+model Expensa {
+  id                 String        @id @default(cuid())
+  unidadId           String
+  lecturaAguaId      String?
+  mes                Int
+  anio               Int
+  montoAgua          Float
+  montoMantenimiento Float
+  montoTotal         Float
+  estado             EstadoExpensa @default(PENDIENTE)
+  fechaEmision       DateTime      @default(now())
+  fechaVencimiento   DateTime
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  unidad             Unidad        @relation(fields: [unidadId], references: [id])
+  lecturaAgua        LecturaAgua?  @relation(fields: [lecturaAguaId], references: [id])
+  pagos              Pago[]
+
+  @@unique([unidadId, mes, anio])
+}
+
+model Pago {
+  id              String     @id @default(cuid())
+  expensaId       String
+  monto           Float
+  fechaPago       DateTime   @default(now())
+  metodoPago      MetodoPago
+  comprobanteRef  String?
+  validado        Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  expensa         Expensa    @relation(fields: [expensaId], references: [id])
+
+  @@index([expensaId])
+}
+
+model ConfiguracionFinanciera {
+  id                 String   @id @default(cuid())
+  tarifaAguaM3       Float    @default(5.0)
+  montoExpensaBase   Float    @default(340.0)
+  updatedAt          DateTime @updatedAt
+}

@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+.env*
+.data
+.cache
+*.edabackup
+*.tsbuildinfo
+coverage
+output
+public/ocr
+*.log

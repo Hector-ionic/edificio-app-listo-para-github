@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Bloque {
+  BLOQUE_A
+  BLOQUE_B
+}
+
+enum Piso {
+  SOTANO
+  PLANTA_BAJA
+  PISO_1
+  PISO_2
+  PISO_3
+  PISO_4
+  PISO_5
+  PISO_6
+  TERRAZA
+}
+
+enum TipoUnidad {
+  DEPARTAMENTO
+  DUPLEX
+  ESTUDIO
+  AREA_COMUN
+}
+
+enum EstadoUnidad {
+  HABITADO_PROPIETARIO
+  ALQUILADO
+  DESOCUPADO
+}
+
+enum Genero {
+  MASCULINO
+  FEMENINO
+  OTRO
+}
+
+model Unidad {
+  id              String              @id @default(cuid())
+  numeroNombre    String              @unique
+  bloque          Bloque
+  piso            Piso
+  tipoUnidad      TipoUnidad
+  superficie      Float
+  dormitorios     Int
+  banos           Int
+  tieneBalcon     Boolean             @default(false)
+  tieneTerraza    Boolean             @default(false)
+  tieneParqueo    Boolean             @default(false)
+  numeroParqueo   String?
+  tieneBaulera    Boolean             @default(false)
+  numeroBaulera   String?
+  estado          EstadoUnidad
+  medidorAgua     String?
+  medidorLuz      String?
+  gasDomiciliario Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  propietarios    PropietarioUnidad[]
+
+  @@index([bloque, piso])
+  @@index([tipoUnidad])
+  @@index([estado])
+}
+
+model Propietario {
+  id                 String              @id @default(cuid())
+  nombres            String
+  apellidos          String
+  documentoIdentidad String              @unique
+  genero             Genero
+  telefono           String
+  tieneWhatsapp      Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  unidades           PropietarioUnidad[]
+
+  @@index([apellidos])
+  @@index([documentoIdentidad])
+}
+
+model PropietarioUnidad {
+  id                 String      @id @default(cuid())
+  propietarioId      String
+  unidadId           String
+  cantidadHabitantes Int         @default(1)
+  fechaAdquisicion   DateTime
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  propietario        Propietario @relation(fields: [propietarioId], references: [id], onDelete: Cascade)
+  unidad             Unidad      @relation(fields: [unidadId], references: [id], onDelete: Restrict)
+
+  @@unique([propietarioId, unidadId])
+  @@index([propietarioId])
+  @@index([unidadId])
+}
