@@ -6,11 +6,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
+  BookOpen,
   ChevronDown,
   ChevronRight,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -23,6 +25,7 @@ export type SidebarItem = {
   href: string;
   icon: LucideIcon;
   exact?: boolean;
+  external?: boolean;
   links?: { label: string; href: string }[];
 };
 export type SidebarGroup = { label: string; items: SidebarItem[] };
@@ -41,6 +44,48 @@ export function RoleSidebar({
   const collapsed = display?.collapsed ?? false;
   const navigationId = useId();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const navigationGroups: SidebarGroup[] = [
+    ...groups,
+    {
+      label: "Ayuda",
+      items: [
+        {
+          label: "Manual de usuario",
+          href: "/manual-usuario.pdf",
+          icon: BookOpen,
+          external: true,
+        },
+      ],
+    },
+  ];
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .map((item) => {
+          const itemMatches = item.label
+            .toLocaleLowerCase()
+            .includes(normalizedSearch);
+          const matchingLinks = item.links?.filter((link) =>
+            link.label.toLocaleLowerCase().includes(normalizedSearch),
+          );
+          return {
+            item,
+            visibleLinks:
+              !normalizedSearch || itemMatches ? item.links : matchingLinks,
+            itemMatches,
+          };
+        })
+        .filter(
+          ({ item, itemMatches, visibleLinks }) =>
+            !normalizedSearch ||
+            itemMatches ||
+            Boolean(visibleLinks?.length),
+        ),
+    }))
+    .filter((group) => group.items.length > 0);
   return (
     <aside className="app-sidebar flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden border-r border-border bg-card shadow-sm">
       <div
@@ -60,7 +105,10 @@ export function RoleSidebar({
         {display && (
           <button
             type="button"
-            onClick={display.toggle}
+            onClick={() => {
+              setSearch("");
+              display.toggle();
+            }}
             aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
             title={collapsed ? "Expandir menú" : "Contraer menú"}
             aria-expanded={!collapsed}
@@ -80,7 +128,40 @@ export function RoleSidebar({
         aria-label={`Navegación: ${portal}`}
         className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain py-5 ${collapsed ? "space-y-3 px-2" : "space-y-5 px-3"}`}
       >
-        {groups.map((group) => (
+        {!collapsed && (
+          <div className="sticky top-0 z-10 bg-card/95 px-3 pb-3 pt-1 backdrop-blur">
+            <label
+              className="sr-only"
+              htmlFor={`${navigationId}-search`}
+            >
+              Buscar una sección del menú
+            </label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                id={`${navigationId}-search`}
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setSearch("");
+                }}
+                placeholder="Buscar módulo…"
+                aria-label="Buscar módulo o sección"
+                aria-controls={navigationId}
+                className="h-10 w-full rounded-xl border border-input bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+            </div>
+          </div>
+        )}
+        {visibleGroups.length === 0 ? (
+          <p className="px-4 py-5 text-sm text-muted-foreground" role="status">
+            No se encontraron secciones. Prueba con otra palabra.
+          </p>
+        ) : visibleGroups.map((group) => (
           <div
             key={group.label}
             className={
@@ -103,29 +184,34 @@ export function RoleSidebar({
               {group.label}
             </p>
             <div className="space-y-1">
-              {group.items.map((item) => {
+              {group.items.map(({ item, visibleLinks }) => {
                 const isActive = item.exact
                   ? pathname === item.href
                   : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                const isExpanded = expanded[item.href] ?? isActive;
+                const isExpanded =
+                  expanded[item.href] ??
+                  (isActive || Boolean(normalizedSearch && visibleLinks?.length));
                 const submenuId = `opciones-${item.href.replaceAll("/", "-")}`;
                 return (
                   <div key={item.href}>
                     <div className="relative">
                       <Link
                         href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noopener noreferrer" : undefined}
+                        prefetch={item.external ? false : undefined}
                         aria-label={collapsed ? item.label : undefined}
                         title={collapsed ? item.label : undefined}
                         aria-current={isActive ? "page" : undefined}
-                        onClick={
-                          item.links
-                            ? () =>
-                                setExpanded((current) => ({
-                                  ...current,
-                                  [item.href]: true,
-                                }))
-                            : undefined
-                        }
+                        onClick={() => {
+                          setSearch("");
+                          if (item.links) {
+                            setExpanded((current) => ({
+                              ...current,
+                              [item.href]: true,
+                            }));
+                          }
+                        }}
                         className={`sidebar-link group flex min-h-11 items-center gap-3 rounded-xl border py-3 ${collapsed ? "justify-center px-2" : `px-3 ${item.links ? "pr-12" : ""}`} text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${isActive ? "border-primary/20 text-primary" : "border-transparent text-foreground/85 hover:border-primary/10 hover:bg-accent/60 hover:text-accent-foreground"}`}
                       >
                         <item.icon
@@ -163,16 +249,17 @@ export function RoleSidebar({
                         </button>
                       )}
                     </div>
-                    {item.links && (
+                    {visibleLinks && (
                       <div
                         id={submenuId}
                         hidden={!isExpanded || collapsed}
                         className="ml-5 mt-2 space-y-1 border-l-2 border-primary/20 pl-3"
                       >
-                        {item.links.map((link) => (
+                        {visibleLinks.map((link) => (
                           <Link
                             key={link.href}
                             href={link.href}
+                            onClick={() => setSearch("")}
                             className="flex min-h-11 items-center rounded-lg px-2 py-2 text-xs leading-relaxed text-muted-foreground transition-colors hover:bg-accent/70 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none md:min-h-9"
                           >
                             {link.label}

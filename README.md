@@ -36,7 +36,7 @@ Habinexo calcula importes orientativos de expensas y conserva comprobantes de pa
 
 ## Manual de usuario
 
-La guía completa para administración, copropietarios, inquilinos y portería está en [Manual de usuario](docs/MANUAL_USUARIO.md). Para imprimir o compartir la guía, consulta `docs/presentacion/Manual_de_usuario_HABINEXO.pdf`.
+La guía completa para administración, copropietarios, inquilinos y portería está en [Manual de usuario](docs/MANUAL_USUARIO.md). Para imprimir o compartir la guía, consulta `docs/presentacion/Manual_de_usuario_HABINEXO.pdf`. También se puede abrir desde la sección **Ayuda** del menú lateral en cada perfil.
 
 ---
 
