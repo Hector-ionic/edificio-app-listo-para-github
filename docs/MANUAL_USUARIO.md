@@ -166,11 +166,15 @@ Desde esta pantalla puede generar PDF de saldos, CSV de saldos o CSV de pagos. E
 
 ### 4.11 Reportes
 
-**Reportes mensuales:** en el menú **Reportes mensuales**, seleccione mes y año. Revise el resumen, servicios y gastos comunes, desglose por unidad, consumo y registro documental. Use **Generar PDF** para descargar el reporte, **Descargar CSV** para abrir los datos en una hoja de cálculo, **Imprimir** para impresión directa o **Guardar reporte** para conservar una versión consultable. Los reportes guardados aparecen al final de la pantalla.
+En el menú **Centro de reportes** se encuentran los informes administrativos. Para los reportes por módulo, elija el tipo, seleccione **Diario**, **Semanal**, **Mensual**, **Anual** o **Rango personalizado**, indique las fechas y pulse **Generar reporte**. Revise los totales y las filas antes de usar **PDF**, **CSV** o **Imprimir**. El período se aplica a la fecha propia de cada dato: emisión, pago, registro, visita o fecha programada.
 
-**Actividad por período:** abra **Actividad por período** y seleccione el período disponible: día, semana, mes, año o rango personalizado. Aplique los filtros y consulte las visitas, reservas, incidencias, comprobantes y cálculos que aparecen en ese intervalo. Desde esa vista se puede generar un PDF.
+El centro permite consultar diez grupos de información: expensas con pagos y saldos; pagos registrados y anulados; lecturas de agua; gastos de servicios comunes; comprobantes recibidos y su estado de revisión; historial de propietarios; reservas de áreas comunes; visitas y accesos; incidencias; y mantenimiento programado. Los reportes de finanzas distinguen documentos recibidos de pagos que administración registró fuera del sistema. Las copias descargadas pueden contener datos personales y financieros; guárdelas en un lugar autorizado.
 
-**Reportes de alquileres:** abra **Reportes de alquileres**. Busque por departamento, inquilino o copropietario y use los filtros de estado, unidad y período de ocupación. Aplique la consulta antes de descargar el PDF o CSV. El reporte muestra las relaciones de alquiler; para revisar una compraventa use también **Historial de propiedad**. Un reporte filtrado no es necesariamente un padrón completo de propietarios o inquilinos.
+**Resumen mensual de expensas:** seleccione el mes y el año para revisar el consumo, los servicios, el desglose por unidad y los comprobantes. Use **Generar PDF**, **Descargar CSV**, **Imprimir** o **Guardar reporte**. Los períodos guardados aparecen al final de la pantalla.
+
+**Actividad por período:** presenta visitas, ingresos registrados, reservas, incidencias, comprobantes y cálculos de expensas emitidos en el intervalo. Desde esa vista se puede generar un PDF.
+
+**Alquileres y ocupación:** busque por departamento, inquilino o copropietario y filtre por estado, unidad y período de ocupación. Aplique la consulta antes de descargar PDF o CSV. Para revisar una compraventa use también el reporte de **Historial de propietarios**. Un reporte filtrado no equivale necesariamente a un padrón completo de propietarios o inquilinos.
 
 ### 4.12 Áreas comunes y reservas
 
@@ -358,9 +362,10 @@ Antes de publicar un cálculo, registrar una baja o anular un pago, revise los d
 | --- | --- |
 | Registrar lecturas, gastos, revisar lecturas y documentos | Administración → Control de expensas |
 | Revisar saldos y registrar pagos realizados fuera del sistema | Administración → Deudas y pagos registrados |
-| Consultar importes del mes y descargar PDF | Administración → Reportes mensuales |
-| Consultar actividades por día, semana, mes o año | Administración → Actividad por período |
-| Ver propietarios e inquilinos relacionados con alquileres | Administración → Reportes de alquileres |
+| Consultar expensas, saldos, pagos, lecturas, servicios, comprobantes, propiedad, reservas, visitas, incidencias o mantenimiento | Administración → Centro de reportes |
+| Consultar importes del mes y descargar PDF | Administración → Centro de reportes → Resumen mensual de expensas |
+| Consultar actividades por día, semana, mes o año | Administración → Centro de reportes → Actividad por período |
+| Ver propietarios e inquilinos relacionados con alquileres | Administración → Centro de reportes → Alquileres y ocupación |
 | Consultar quién fue titular de una unidad | Administración → Propietarios → Historial de propiedad |
 | Registrar o terminar alquileres | Administración → Alquileres y ocupación; propietario → Alquileres e inquilinos |
 | Registrar espacios y revisar reservas | Administración → Áreas comunes o Reservas |
@@ -368,6 +373,5 @@ Antes de publicar un cálculo, registrar una baja o anular un pago, revise los d
 | Consultar el alquiler propio | Inquilino → Mi historial de alquileres |
 | Autorizar una visita | Copropietario o inquilino → Autorizar visita con QR |
 | Validar visitas y marcar su movimiento | Guardia → Ingreso y salida de visitas |
-| Revisar avisos | Todos los perfiles → Notificaciones; avisos generales → Comunicados |
-| Encontrar cualquier módulo | Campo **Buscar módulo…** del menú lateral |
+| Revisar avisos o encontrar un módulo | Todos los perfiles → Notificaciones o Comunicados; menú lateral → **Buscar módulo…** |
 

@@ -33,6 +33,7 @@ Habinexo calcula importes orientativos de expensas y conserva comprobantes de pa
 | Inquilinos y alquileres | [Ver docs](docs/CONTROL_EXPENSAS.md)      | Ocupación temporal, acuerdo de expensas y portal del residente                                               |
 | Automatizaciones        | [Ver docs](docs/AUTOMATIZACIONES.md)      | Emisión mensual, OCR de medidores, notificaciones, mantenimiento, incidencias, informes y respaldos cifrados |
 | Acceso QR               | [Ver docs](docs/MODULO_ACCESO_QR.md)      | Generación de QR, autorización firmada y escáner del guardia                                                 |
+| Reportes administrativos | [Ver docs](docs/REPORTES.md)              | Diez informes filtrables; expensas, pagos, lecturas, gastos, comprobantes, propiedad y actividad residencial |
 
 ## Manual de usuario
 

@@ -158,13 +158,13 @@ def add_markdown_table(doc: Document, rows: list[list[str]]) -> None:
             cell = row.cells[col_index]
             cell.width = table_width
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-            set_cell_margins(cell)
+            set_cell_margins(cell, top=80, bottom=80)
             set_cell_borders(cell)
             value = row_values[col_index] if col_index < len(row_values) else ""
             paragraph = cell.paragraphs[0]
             paragraph.paragraph_format.space_after = Pt(1)
-            paragraph.paragraph_format.line_spacing = 1.05
-            add_inline(paragraph, value, size=9.2, color="FFFFFF" if row_index == 0 else INK)
+            paragraph.paragraph_format.line_spacing = 1.0
+            add_inline(paragraph, value, size=8.9, color="FFFFFF" if row_index == 0 else INK)
             if row_index == 0:
                 for run in paragraph.runs:
                     run.bold = True
