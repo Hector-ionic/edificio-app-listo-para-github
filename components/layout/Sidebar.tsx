@@ -61,13 +61,31 @@ const groups: SidebarGroup[] = [
           },
         ],
       },
-      { label: "Deudas y pagos registrados", href: "/dashboard/admin/estado-cuenta", icon: ClipboardList },
       {
-        label: "Reportes mensuales",
+        label: "Deudas y pagos registrados",
+        href: "/dashboard/admin/estado-cuenta",
+        icon: ClipboardList,
+      },
+      {
+        label: "Centro de reportes",
         href: "/dashboard/admin/reportes",
         icon: ChartNoAxesCombined,
+        links: [
+          { label: "Reportes por módulo", href: "/dashboard/admin/reportes" },
+          {
+            label: "Resumen mensual de expensas",
+            href: "/dashboard/admin/reportes-mensuales",
+          },
+          {
+            label: "Actividad por período",
+            href: "/dashboard/admin/reportes-actividad",
+          },
+          {
+            label: "Alquileres y ocupación",
+            href: "/dashboard/admin/reportes-alquileres",
+          },
+        ],
       },
-      { label: "Actividad por período", href: "/dashboard/admin/reportes-actividad", icon: ChartNoAxesCombined },
       {
         label: "Departamentos y unidades",
         href: "/dashboard/admin/unidades",
@@ -86,7 +104,10 @@ const groups: SidebarGroup[] = [
             label: "Registrar propietario",
             href: "/dashboard/admin/propietarios?accion=registrar",
           },
-          { label: "Historial de propiedad", href: "/dashboard/admin/historial-propiedad" },
+          {
+            label: "Historial de propiedad",
+            href: "/dashboard/admin/historial-propiedad",
+          },
         ],
       },
       { label: "Inquilinos", href: "/dashboard/admin/inquilinos", icon: House },
@@ -94,11 +115,6 @@ const groups: SidebarGroup[] = [
         label: "Alquileres y ocupación",
         href: "/dashboard/admin/alquileres",
         icon: ClipboardList,
-      },
-      {
-        label: "Reportes de alquileres",
-        href: "/dashboard/admin/reportes-alquileres",
-        icon: ChartNoAxesCombined,
       },
     ],
   },
