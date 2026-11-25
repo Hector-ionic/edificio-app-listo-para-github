@@ -34,6 +34,10 @@ Habinexo calcula importes orientativos de expensas y conserva comprobantes de pa
 | Automatizaciones        | [Ver docs](docs/AUTOMATIZACIONES.md)      | Emisión mensual, OCR de medidores, notificaciones, mantenimiento, incidencias, informes y respaldos cifrados |
 | Acceso QR               | [Ver docs](docs/MODULO_ACCESO_QR.md)      | Generación de QR, autorización firmada y escáner del guardia                                                 |
 
+## Manual de usuario
+
+La guía completa para administración, copropietarios, inquilinos y portería está en [Manual de usuario](docs/MANUAL_USUARIO.md). Para imprimir o compartir la guía, consulta `docs/presentacion/Manual_de_usuario_HABINEXO.pdf`.
+
 ---
 
 ## 👥 Roles del Sistema
