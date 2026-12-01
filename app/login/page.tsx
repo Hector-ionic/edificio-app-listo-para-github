@@ -60,7 +60,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <div className="sidebar-brand relative hidden overflow-hidden p-10 text-white lg:flex lg:w-[48%] lg:flex-col lg:justify-between xl:p-14">
+      <div className="sidebar-brand relative hidden overflow-hidden p-6 text-white md:flex md:w-[40%] md:flex-col md:justify-between lg:w-[48%] lg:p-10 xl:p-14">
         <div
           aria-hidden="true"
           className="absolute -bottom-40 -right-40 h-[36rem] w-[36rem] rounded-full border-[70px] border-white/5"
@@ -114,7 +114,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <Link
             href="/"
-            className="mb-10 flex w-fit items-center gap-3 lg:hidden"
+            className="mb-10 flex w-fit items-center gap-3 md:hidden"
           >
             <BrandMark className="h-11 w-11" />
             <span className="text-lg font-bold tracking-[0.1em]">
