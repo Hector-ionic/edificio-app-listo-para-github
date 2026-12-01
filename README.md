@@ -101,14 +101,7 @@ No ejecutes la semilla en la base de producción. Las cuentas y los datos de sem
 
 ## Publicar desde GitHub en Vercel
 
-Esta copia es independiente del repositorio de trabajo anterior y utiliza `main` como rama principal. Para publicarla, crea un repositorio nuevo en tu cuenta de GitHub y súbela con estos comandos desde la carpeta del proyecto:
-
-```bash
-git remote add origin https://github.com/TU-USUARIO/TU-REPOSITORIO.git
-git push -u origin main
-```
-
-Después, importa ese repositorio desde Vercel y deja `main` como rama de producción. El proyecto se despliega mediante la integración de GitHub de Vercel; no requiere la CLI de Vercel. `vercel.json` ya define Next.js, `npm ci` y `npm run build`.
+El proyecto se despliega mediante la integración de GitHub de Vercel; no requiere la CLI de Vercel. Importa este repositorio o conéctalo desde la configuración del proyecto. `vercel.json` ya define Next.js, `npm ci` y `npm run build`.
 
 Antes del primer despliegue:
 
@@ -116,7 +109,7 @@ Antes del primer despliegue:
 2. Configura `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL` con el dominio final, `BACKUP_ENCRYPTION_KEY` (64 caracteres hexadecimales), `BLOB_READ_WRITE_TOKEN` para los respaldos privados y `CRON_SECRET` para la tarea diaria.
 3. Si utilizarás recuperación de contraseña y avisos por correo, configura además `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER` y `SMTP_PASS`.
 4. Aplica las migraciones con `npm run db:migrate` apuntando a la base de producción, antes de habilitar el sistema. No ejecutes `npm run db:seed` en esa base.
-5. Confirma que `main` sea la rama de producción; las otras ramas generan previsualizaciones.
+5. Selecciona en Vercel la rama de producción. Si subes desde `ManuDev`, configúrala como rama de producción o integra esos commits en la rama de producción existente; las otras ramas generan previsualizaciones.
 
 Con la integración activa, cada push a GitHub inicia una compilación en Vercel. Revisa el resultado del despliegue y prueba el acceso, el envío de lecturas y la publicación mensual.
 
