@@ -59,8 +59,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <div className="sidebar-brand relative hidden overflow-hidden p-6 text-white md:flex md:w-[40%] md:flex-col md:justify-between lg:w-[48%] lg:p-10 xl:p-14">
+    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+      <div className="sidebar-brand relative flex min-h-[480px] flex-col overflow-hidden p-6 text-white lg:min-h-screen lg:w-[48%] lg:justify-between lg:p-10 xl:p-14">
         <div
           aria-hidden="true"
           className="absolute -bottom-40 -right-40 h-[36rem] w-[36rem] rounded-full border-[70px] border-white/5"
@@ -71,11 +71,11 @@ export default function LoginPage() {
             {BRAND.name}
           </span>
         </Link>
-        <div className="relative py-16">
+        <div className="relative py-10 lg:py-16">
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">
             Control de expensas y gestión residencial
           </p>
-          <h1 className="text-4xl font-bold leading-[1.15] tracking-tight xl:text-5xl">
+          <h1 className="text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl xl:text-5xl">
             La información de tu edificio,
             <br />
             <span className="text-teal-200">siempre a mano.</span>
@@ -107,20 +107,11 @@ export default function LoginPage() {
           {BRAND.name} · {new Date().getFullYear()}
         </p>
       </div>
-      <div className="app-surface relative flex flex-1 flex-col items-center justify-center px-5 py-12 sm:px-8">
+      <div className="app-surface relative flex min-h-[520px] flex-1 flex-col items-center justify-center px-5 py-12 sm:px-8 lg:min-h-screen">
         <div className="absolute right-5 top-5">
           <ThemeToggle />
         </div>
         <div className="w-full max-w-md">
-          <Link
-            href="/"
-            className="mb-10 flex w-fit items-center gap-3 md:hidden"
-          >
-            <BrandMark className="h-11 w-11" />
-            <span className="text-lg font-bold tracking-[0.1em]">
-              {BRAND.name}
-            </span>
-          </Link>
           <div className="rounded-3xl border border-border bg-card p-6 shadow-xl shadow-primary/5 sm:p-8">
             <div className="mb-7 space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
@@ -242,15 +233,9 @@ export default function LoginPage() {
                 Cuentas del entorno de demostración
               </summary>
               <div className="mt-3 space-y-2 text-xs leading-relaxed">
-                <p>
-                  <strong>Administración:</strong> admin@edificio.com
-                </p>
-                <p>
-                  <strong>Propietario:</strong> propietario@edificio.com
-                </p>
-                <p>
-                  <strong>Portería:</strong> guardia@edificio.com
-                </p>
+                <p><strong>Administración:</strong> admin@edificio.com</p>
+                <p><strong>Propietario:</strong> propietario@edificio.com</p>
+                <p><strong>Portería:</strong> guardia@edificio.com</p>
                 <p className="border-t border-amber-300/40 pt-2">
                   Contraseña de demostración: <code>password123</code>
                 </p>
