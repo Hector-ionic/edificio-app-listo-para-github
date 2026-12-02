@@ -32,6 +32,7 @@ enum Piso {
 enum TipoUnidad {
   DEPARTAMENTO
   DUPLEX
+  TRIPLEX
   ESTUDIO
   AREA_COMUN
 }

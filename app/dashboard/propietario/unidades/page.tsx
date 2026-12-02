@@ -31,9 +31,10 @@ async function getMisUnidades(userId: string) {
 }
 
 const TIPO_LABELS: Record<string, string> = {
-  DEPARTAMENTO: "Departamento",
+  DEPARTAMENTO: "Departamento simple",
   DUPLEX: "Dúplex",
-  ESTUDIO: "Estudio",
+  TRIPLEX: "Tríplex",
+  ESTUDIO: "Garzonier",
   AREA_COMUN: "Área Común",
 }
 
